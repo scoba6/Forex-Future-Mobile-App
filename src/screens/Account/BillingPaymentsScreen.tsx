@@ -51,59 +51,12 @@ export default function BillingPaymentsScreen() {
     }
   };
 
-  const paymentMethods = [
-    {
-      id: 1,
-      type: 'card',
-      brand: 'Visa',
-      last4: '4242',
-      expiry: '12/26',
-      isDefault: true,
-    },
-    {
-      id: 2,
-      type: 'card',
-      brand: 'Mastercard',
-      last4: '8888',
-      expiry: '08/25',
-      isDefault: false,
-    },
-  ];
-
-  const billingHistory = [
-    {
-      id: 1,
-      date: 'Dec 20, 2024',
-      description: 'Premium Plan - Monthly',
-      amount: '$29.99',
-      status: 'Paid',
-      invoice: 'INV-2024-12-001',
-    },
-    {
-      id: 2,
-      date: 'Nov 20, 2024',
-      description: 'Premium Plan - Monthly',
-      amount: '$29.99',
-      status: 'Paid',
-      invoice: 'INV-2024-11-001',
-    },
-    {
-      id: 3,
-      date: 'Oct 20, 2024',
-      description: 'Premium Plan - Monthly',
-      amount: '$29.99',
-      status: 'Paid',
-      invoice: 'INV-2024-10-001',
-    },
-    {
-      id: 4,
-      date: 'Sep 20, 2024',
-      description: 'Premium Plan - Monthly',
-      amount: '$29.99',
-      status: 'Paid',
-      invoice: 'INV-2024-09-001',
-    },
-  ];
+  const handleManagePayPal = () => {
+    Alert.alert(
+      'Manage Payment',
+      'Payment methods are managed through PayPal. You will be redirected to PayPal to update your payment details.',
+    );
+  };
 
   return (
     <ScreenWrapper>
@@ -125,7 +78,7 @@ export default function BillingPaymentsScreen() {
                 Start Your Free Trial
               </Text>
               <Text variant="bodySmall" color={theme.colors.textSecondary} style={styles.sectionSubtitle}>
-                No payment required now. You’ll choose a plan and pay via PayPal or card when your trial ends.
+                No payment required now. You'll choose a plan and pay via PayPal or card when your trial ends.
               </Text>
 
               <Card style={[styles.trialSummaryCard, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}>
@@ -143,7 +96,7 @@ export default function BillingPaymentsScreen() {
               </Card>
 
               <Button
-                title={isLoading ? ‘Starting 7-day free trial...’ : ‘Start 7-Day Free Trial’}
+                title={isLoading ? 'Starting 7-day free trial...' : 'Start 7-Day Free Trial'}
                 onPress={handleStartTrial}
                 variant="primary"
                 size="large"
@@ -155,99 +108,33 @@ export default function BillingPaymentsScreen() {
 
           {!setupTrial && (
           <View style={styles.section}>
-            <View style={styles.sectionHeader}>
-              <Text variant="h4" style={styles.sectionTitle}>
-                Payment Methods
-              </Text>
-              <TouchableOpacity style={[styles.addButton, { backgroundColor: theme.colors.primary }]}>
-                <Icon name="add" size={20} color="#fff" />
-                <Text variant="bodySmall" style={styles.addButtonText}>
-                  Add New
-                </Text>
-              </TouchableOpacity>
-            </View>
-
-            {paymentMethods.map((method) => (
-              <Card key={method.id} style={[styles.paymentCard, { backgroundColor: theme.colors.surface, borderColor: method.isDefault ? theme.colors.primary : theme.colors.border }, method.isDefault && { borderWidth: 2 }]}>
-                <View style={styles.cardHeader}>
-                  <View style={[styles.cardIcon, { backgroundColor: `${theme.colors.primary}14` }]}>
-                    <Icon name="card-outline" size={24} color={theme.colors.primary} />
-                  </View>
-                  <View style={styles.cardInfo}>
-                    <Text variant="body" style={styles.cardBrand}>
-                      {method.brand} •••• {method.last4}
-                    </Text>
-                    <Text variant="caption" color={theme.colors.textSecondary}>
-                      Expires {method.expiry}
-                    </Text>
-                  </View>
-                  {method.isDefault && (
-                    <View style={[styles.defaultBadge, { backgroundColor: theme.colors.primary }]}>
-                      <Text variant="caption" style={styles.defaultText}>
-                        Default
-                      </Text>
-                    </View>
-                  )}
-                </View>
-                <View style={styles.cardActions}>
-                  {!method.isDefault && (
-                    <TouchableOpacity style={styles.actionButton}>
-                      <Icon name="checkmark-circle-outline" size={18} color={theme.colors.primary} />
-                      <Text variant="bodySmall" style={[styles.actionText, { color: theme.colors.primary }]}>
-                        Set as Default
-                      </Text>
-                    </TouchableOpacity>
-                  )}
-                  <TouchableOpacity style={styles.actionButton}>
-                    <Icon name="create-outline" size={18} color={theme.colors.text} />
-                    <Text variant="bodySmall" style={styles.actionText}>
-                      Edit
-                    </Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity style={styles.actionButton}>
-                    <Icon name="trash-outline" size={18} color="#f44336" />
-                    <Text variant="bodySmall" style={[styles.actionText, { color: '#f44336' }]}>
-                      Remove
-                    </Text>
-                  </TouchableOpacity>
-                </View>
-              </Card>
-            ))}
-          </View>
-          )}
-
-          {!setupTrial && (
-          <View style={styles.section}>
             <Text variant="h4" style={styles.sectionTitle}>
-              Billing History
+              Payment Method
             </Text>
 
-            <Card style={[styles.historyCard, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}>
-              {billingHistory.map((item, idx) => (
-                <View key={item.id} style={[styles.historyItem, idx < billingHistory.length - 1 && { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: theme.colors.border }]}>
-                  <View style={styles.historyLeft}>
-                    <View style={[styles.historyIcon, { backgroundColor: '#4CAF5014' }]}>
-                      <Icon name="checkmark-circle" size={20} color="#4CAF50" />
-                    </View>
-                    <View style={styles.historyInfo}>
-                      <Text variant="body" style={styles.historyDescription}>
-                        {item.description}
-                      </Text>
-                      <Text variant="caption" color={theme.colors.textSecondary}>
-                        {item.date} • {item.invoice}
-                      </Text>
-                    </View>
-                  </View>
-                  <View style={styles.historyRight}>
-                    <Text variant="body" style={styles.historyAmount}>
-                      {item.amount}
-                    </Text>
-                    <TouchableOpacity style={styles.downloadButton}>
-                      <Icon name="download-outline" size={18} color={theme.colors.primary} />
-                    </TouchableOpacity>
-                  </View>
+            <Card style={[styles.paymentCard, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}>
+              <View style={styles.cardHeader}>
+                <View style={[styles.cardIcon, { backgroundColor: `${theme.colors.primary}14` }]}>
+                  <Icon name="logo-paypal" size={24} color="#003087" />
                 </View>
-              ))}
+                <View style={styles.cardInfo}>
+                  <Text variant="body" style={styles.cardBrand}>
+                    PayPal
+                  </Text>
+                  <Text variant="caption" color={theme.colors.textSecondary}>
+                    Payments are managed through your PayPal account.
+                  </Text>
+                </View>
+              </View>
+              <TouchableOpacity
+                style={[styles.actionButton, { marginTop: 8 }]}
+                onPress={handleManagePayPal}
+              >
+                <Icon name="open-outline" size={18} color={theme.colors.primary} />
+                <Text variant="bodySmall" style={[styles.actionText, { color: theme.colors.primary }]}>
+                  Manage on PayPal
+                </Text>
+              </TouchableOpacity>
             </Card>
           </View>
           )}

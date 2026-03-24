@@ -70,26 +70,25 @@ export async function sendPushForAlert(alert) {
     for (const chunk of chunks) {
       try {
         const ticketChunk = await expo.sendPushNotificationsAsync(chunk);
-        tickets.push(...ticketChunk.map((t, i) => ({ ...t, _userId: chunk[i]._userId })));
+        tickets.push(...ticketChunk.map((t, i) => ({ ...t, _userId: chunk[i]._userId, _token: chunk[i].to })));
       } catch (err) {
         logger.error("Expo push chunk failed", { error: err?.message });
       }
     }
 
     // Store ticket IDs for later receipt checking
-    for (let i = 0; i < tickets.length; i++) {
-      const ticket = tickets[i];
+    for (const ticket of tickets) {
       if (ticket.id) {
         pendingTickets.set(ticket.id, {
-          token: messages[i]?.to,
+          token: ticket._token,
           userId: ticket._userId,
           createdAt: Date.now(),
         });
       }
       // Handle immediate errors (e.g. DeviceNotRegistered)
       if (ticket.status === "error") {
-        if (ticket.details?.error === "DeviceNotRegistered" && messages[i]?.to) {
-          deactivateToken(messages[i].to).catch(() => {});
+        if (ticket.details?.error === "DeviceNotRegistered" && ticket._token) {
+          deactivateToken(ticket._token).catch(() => {});
         }
       }
     }

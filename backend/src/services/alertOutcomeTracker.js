@@ -48,7 +48,7 @@ function addToPending(pair, outcome) {
 /**
  * Check pending outcomes against current price. Called on each tick.
  */
-export function checkOutcomes(pair, currentPrice) {
+export async function checkOutcomes(pair, currentPrice) {
   const outcomes = pendingOutcomes.get(pair);
   if (!outcomes || !outcomes.length) return;
 
@@ -106,14 +106,18 @@ export function checkOutcomes(pair, currentPrice) {
     }
   }
 
-  // Persist resolved outcomes to DB asynchronously
+  // Persist resolved outcomes to DB
   for (const r of resolved) {
     if (r.id.startsWith('mem-')) continue;
     if (!prisma.alertOutcome) continue;
-    prisma.alertOutcome.update({
-      where: { id: r.id },
-      data: { outcome: r.outcome, exitPrice: r.exitPrice, pnlPips: r.pnlPips, exitedAt: new Date() },
-    }).catch(() => {});
+    try {
+      await prisma.alertOutcome.update({
+        where: { id: r.id },
+        data: { outcome: r.outcome, exitPrice: r.exitPrice, pnlPips: r.pnlPips, exitedAt: new Date() },
+      });
+    } catch (err) {
+      logger.warn("Failed to persist alert outcome", { id: r.id, outcome: r.outcome, error: err?.message });
+    }
   }
 }
 

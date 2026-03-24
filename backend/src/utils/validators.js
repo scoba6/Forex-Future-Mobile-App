@@ -1,25 +1,25 @@
 import { z } from "zod";
 
+const passwordSchema = z.string()
+  .min(8, "Password must be at least 8 characters")
+  .regex(/[a-z]/, "Password must contain a lowercase letter")
+  .regex(/[A-Z]/, "Password must contain an uppercase letter")
+  .regex(/[0-9]/, "Password must contain a number");
+
 const registerSchema = z.object({
   name: z.string().min(2),
   email: z.string().email(),
-  password: z.string().min(6)
+  password: passwordSchema,
 });
 
 const loginSchema = z.object({
   email: z.string().email(),
-  password: z.string().min(6)
+  password: z.string().min(1, "Password is required"),
 });
 
 const trialStartSchema = z.object({
   email: z.string().email(),
-  password: z.string().min(6),
-  cardNumber: z.string().min(12).max(19),
-  cardExpMonth: z.number().int().min(1).max(12),
-  cardExpYear: z.number().int().min(new Date().getFullYear()),
-  cardCvc: z.string().min(3).max(4),
-  cardName: z.string().min(2),
-  cardPostalCode: z.string().min(3)
+  password: z.string().min(1, "Password is required"),
 });
 
 const forgotPasswordSchema = z.object({
@@ -29,7 +29,7 @@ const forgotPasswordSchema = z.object({
 const resetPasswordSchema = z.object({
   email: z.string().email(),
   code: z.string().min(4),
-  newPassword: z.string().min(8)
+  newPassword: passwordSchema,
 });
 
 const verifyEmailSchema = z.object({

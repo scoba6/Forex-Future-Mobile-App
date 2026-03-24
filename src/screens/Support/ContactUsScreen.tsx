@@ -1,17 +1,46 @@
 import React, { useState } from 'react';
 import type { ComponentProps } from 'react';
-import { View, StyleSheet, ScrollView, TouchableOpacity, TextInput } from 'react-native';
+import { View, StyleSheet, ScrollView, TouchableOpacity, TextInput, Alert } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { Ionicons as Icon } from '@expo/vector-icons';
 import { ScreenWrapper, Container } from '../../components/layout';
 import { Card, Text } from '../../components/common';
 import { useTheme } from '../../hooks';
+import { apiPost } from '../../services/api';
 
 export default function ContactUsScreen() {
   const theme = useTheme();
   const navigation = useNavigation();
   const [subject, setSubject] = useState('');
   const [message, setMessage] = useState('');
+  const [selectedTopic, setSelectedTopic] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+
+  const handleSubmit = async () => {
+    const trimmedSubject = subject.trim();
+    const trimmedMessage = message.trim();
+    if (!trimmedSubject || !trimmedMessage) {
+      Alert.alert('Missing fields', 'Please enter both a subject and message.');
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      await apiPost('/api/email/contact', {
+        subject: trimmedSubject,
+        message: trimmedMessage,
+        topic: selectedTopic || undefined,
+      });
+      Alert.alert('Message sent', 'Thank you for reaching out. We will get back to you within 24 hours.');
+      setSubject('');
+      setMessage('');
+      setSelectedTopic('');
+    } catch (err) {
+      Alert.alert('Failed to send', err instanceof Error ? err.message : 'Please try again later.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   type IconName = ComponentProps<typeof Icon>['name'];
   const contactMethods: Array<{
@@ -112,7 +141,15 @@ export default function ContactUsScreen() {
             </Text>
             <View style={styles.topicsGrid}>
               {commonTopics.map((topic, idx) => (
-                <TouchableOpacity key={idx} style={[styles.topicChip, { backgroundColor: `${topic.color}14`, borderColor: `${topic.color}44` }]}>
+                <TouchableOpacity
+                  key={idx}
+                  style={[
+                    styles.topicChip,
+                    { backgroundColor: `${topic.color}14`, borderColor: selectedTopic === topic.title ? topic.color : `${topic.color}44` },
+                    selectedTopic === topic.title && { borderWidth: 2 },
+                  ]}
+                  onPress={() => setSelectedTopic(selectedTopic === topic.title ? '' : topic.title)}
+                >
                   <Icon name={topic.icon} size={16} color={topic.color} />
                   <Text variant="caption" style={[styles.topicText, { color: topic.color }]}>
                     {topic.title}
@@ -146,10 +183,14 @@ export default function ContactUsScreen() {
               textAlignVertical="top"
             />
 
-            <TouchableOpacity style={[styles.submitButton, { backgroundColor: theme.colors.primary }]}>
+            <TouchableOpacity
+              style={[styles.submitButton, { backgroundColor: theme.colors.primary, opacity: submitting ? 0.6 : 1 }]}
+              onPress={handleSubmit}
+              disabled={submitting}
+            >
               <Icon name="send" size={20} color="#fff" />
               <Text variant="body" style={styles.submitButtonText}>
-                Send Message
+                {submitting ? 'Sending...' : 'Send Message'}
               </Text>
             </TouchableOpacity>
           </Card>

@@ -82,9 +82,8 @@ export default function LoginOtpScreen() {
           : 'If the account exists, a new login code will be sent shortly.',
       );
 
-      if (result?.debugCode) {
+      if (__DEV__ && result?.debugCode) {
         setCode(result.debugCode);
-        Alert.alert('Dev code (debug)', result.debugCode);
       }
     } catch (error) {
       Alert.alert('Request failed', error instanceof Error ? error.message : 'Unable to resend code');

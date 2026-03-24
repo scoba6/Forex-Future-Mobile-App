@@ -13,6 +13,14 @@ const router = express.Router();
 const logger = new Logger("AdminRoutes");
 const expo = new Expo();
 
+const escapeHtml = (value) =>
+  String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+
 // All admin routes require authentication + admin check
 router.use(authenticate, requireAdmin);
 
@@ -110,11 +118,11 @@ router.get("/dashboard", async (req, res) => {
       datasets: [{ data: dailyRevenue, color: () => "#4CAF50", strokeWidth: 2, name: "Daily Revenue" }],
     };
 
-    const subsByPlan = await prisma.subscription.groupBy({ by: ["plan"], where: { status: "active" }, _count: true });
+    const subsByPlan = await prisma.subscription.groupBy({ by: ["plan"], where: { status: "active" }, _count: { _all: true } });
     const planColors = { monthly: "#4CAF50", "3months": "#FFC107", annual: "#2196F3" };
     const subscriptionPieData = subsByPlan.map((s) => ({
       name: s.plan.charAt(0).toUpperCase() + s.plan.slice(1),
-      population: s._count,
+      population: s._count._all,
       color: planColors[s.plan] || "#9BB3BD",
     }));
 
@@ -416,7 +424,7 @@ router.post("/users/create", async (req, res) => {
       to: user.email,
       subject: "Welcome to Forex Future",
       text: `Hello ${user.name},\n\nAn account has been created for you on Forex Future.\n\nEmail: ${user.email}\nPassword: ${password}\n\nPlease change your password after logging in.\n\nBest regards,\nForex Future Team`,
-      html: `<p>Hello ${user.name},</p><p>An account has been created for you on Forex Future.</p><p><strong>Email:</strong> ${user.email}<br/><strong>Password:</strong> ${password}</p><p>Please change your password after logging in.</p><p>Best regards,<br/>Forex Future Team</p>`,
+      html: `<p>Hello ${escapeHtml(user.name)},</p><p>An account has been created for you on Forex Future.</p><p><strong>Email:</strong> ${escapeHtml(user.email)}<br/><strong>Password:</strong> ${escapeHtml(password)}</p><p>Please change your password after logging in.</p><p>Best regards,<br/>Forex Future Team</p>`,
     });
 
     res.status(201).json({ success: true, user });
@@ -998,16 +1006,16 @@ router.get("/alerts/stats", async (req, res) => {
       prisma.marketAlert.count({ where: { createdAt: { gte: startOfDay } } }),
       prisma.marketAlert.count({ where: { createdAt: { gte: startOfWeek } } }),
       prisma.marketAlert.count(),
-      prisma.marketAlert.groupBy({ by: ["severity"], _count: true, orderBy: { _count: { severity: "desc" } } }),
-      prisma.marketAlert.groupBy({ by: ["pair"], _count: true, orderBy: { _count: { pair: "desc" } }, take: 10 }),
-      prisma.alertOutcome.groupBy({ by: ["outcome"], _count: true }),
+      prisma.marketAlert.groupBy({ by: ["severity"], _count: { _all: true }, orderBy: { _count: { severity: "desc" } } }),
+      prisma.marketAlert.groupBy({ by: ["pair"], _count: { _all: true }, orderBy: { _count: { pair: "desc" } }, take: 10 }),
+      prisma.alertOutcome.groupBy({ by: ["outcome"], _count: { _all: true } }),
     ]);
 
     res.json({
       today: todayCount, week: weekCount, total: totalCount,
-      bySeverity: bySeverity.map((s) => ({ severity: s.severity, count: s._count })),
-      byPair: byPair.map((p) => ({ pair: p.pair, count: p._count })),
-      outcomes: outcomes.map((o) => ({ outcome: o.outcome, count: o._count })),
+      bySeverity: bySeverity.map((s) => ({ severity: s.severity, count: s._count._all })),
+      byPair: byPair.map((p) => ({ pair: p.pair, count: p._count._all })),
+      outcomes: outcomes.map((o) => ({ outcome: o.outcome, count: o._count._all })),
     });
   } catch (err) {
     logger.error("Failed to get alert stats", { error: err?.message });
@@ -1139,7 +1147,7 @@ router.post("/broadcast-email", async (req, res) => {
           to: user.email,
           subject,
           text: `Hello ${user.name},\n\n${body}\n\nForex Future Team`,
-          html: `<p>Hello ${user.name},</p><p>${body.replace(/\n/g, "<br/>")}</p><p>Forex Future Team</p>`,
+          html: `<p>Hello ${escapeHtml(user.name)},</p><p>${escapeHtml(body).replace(/\n/g, "<br/>")}</p><p>Forex Future Team</p>`,
         });
         sentCount++;
       } catch (err) {
