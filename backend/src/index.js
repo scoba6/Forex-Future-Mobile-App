@@ -21,6 +21,7 @@ import alertRoutes from "./routes/alerts.js";
 import {
   arcjetAdminProtection,
   arcjetApiProtection,
+  arcjetRateLimitApiProtection,
   arcjetAuthProtection,
   arcjetMarketProtection
 } from "./middleware/arcjet.js";
@@ -56,9 +57,6 @@ app.use(cors({
 }));
 app.use(helmet());
 
-// FIX: mount PayPal webhook BEFORE express.json() so raw body is preserved for signature verification
-app.use("/api/paypal/webhook", paypalRoutes);
-
 app.use(express.json({ limit: "1mb" }));
 
 app.get("/health", (_req, res) => {
@@ -67,6 +65,7 @@ app.get("/health", (_req, res) => {
 
 app.use("/api", apiResponseMiddleware);
 app.use("/api", arcjetApiProtection);
+app.use("/api", arcjetRateLimitApiProtection);
 app.use("/api/auth", arcjetAuthProtection);
 app.use("/api/market", arcjetMarketProtection);
 app.use("/api/admin", arcjetAdminProtection);

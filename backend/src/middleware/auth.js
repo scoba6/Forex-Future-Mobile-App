@@ -76,7 +76,7 @@ const authenticate = async (req, res, next) => {
       (prefix) => req.originalUrl.startsWith(prefix)
     );
 
-    const bypassTrialGuards = user.isAdmin || user.email.toLowerCase() === "demo@forex.app";
+    const bypassTrialGuards = user.isAdmin;
 
     if (!bypassTrialGuards && !isTrialExempt) {
       if (!user.trialActive) {

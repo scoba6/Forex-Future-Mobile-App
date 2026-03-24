@@ -39,9 +39,13 @@ const rootLogger = pino(
         "req.headers.authorization",
         "req.headers.cookie",
         "req.body.password",
+        "req.body.newPassword",
         "req.body.cardNumber",
         "req.body.cardCvc",
-        "req.body.token"
+        "req.body.token",
+        "req.body.refreshToken",
+        "req.body.code",
+        "req.body.email",
       ],
       remove: true
     }

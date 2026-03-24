@@ -17,9 +17,13 @@ export function usePushNotifications(isAuthenticated: boolean) {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const registered = useRef(false);
 
-  // ADDED: register push token on login
+  // Register push token on login, reset on logout
   useEffect(() => {
-    if (!isAuthenticated || registered.current) return;
+    if (!isAuthenticated) {
+      registered.current = false;
+      return;
+    }
+    if (registered.current) return;
     registered.current = true;
 
     (async () => {

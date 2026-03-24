@@ -49,15 +49,11 @@ export default function ForgotPasswordScreen() {
 
       Alert.alert('Check your email', message);
 
-      if (result?.debugCode) {
-        Alert.alert('Dev code (debug)', result.debugCode);
-      }
-
       navigation.navigate('ResetPassword', {
         email: normalized,
-        code: result?.debugCode,
-        debugCode: result?.debugCode,
-        debugExpiresAt: result?.debugExpiresAt,
+        code: __DEV__ ? result?.debugCode : undefined,
+        debugCode: __DEV__ ? result?.debugCode : undefined,
+        debugExpiresAt: __DEV__ ? result?.debugExpiresAt : undefined,
       });
     } catch (error) {
       Alert.alert('Request failed', error instanceof Error ? error.message : 'Unable to request reset');

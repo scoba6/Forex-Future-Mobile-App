@@ -673,7 +673,7 @@ const startMarketRecorder = () => {
       if (isSynthetic) return;
 
       // Check pending alert outcomes against current price
-      checkOutcomes(pair, price);
+      checkOutcomes(pair, price).catch(() => {});
 
       void maybeCreateAlerts({ pair, tsMs, price, ticks, priceType, bid: trade.bid, ask: trade.ask, volume });
     } catch (_e) {

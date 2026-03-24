@@ -247,10 +247,10 @@ class NoiseFilter {
     const tick0To1 = lastThreeTicks[1].bid - lastThreeTicks[0].bid;
     const tick1To2 = lastThreeTicks[2].bid - lastThreeTicks[1].bid;
 
-    // Both moves must be in the same direction (both positive or both negative)
-    // AND both must be significant (not just a few pips difference)
-    const minMovementThreshold = 0; // Any positive or negative move counts
-    
+    // Both moves must be in the same direction with actual price movement
+    const pipSize = this.getPipSize();
+    const minMovementThreshold = pipSize * 0.5; // Require at least half a pip of movement
+
     const sameDirection = (tick0To1 > minMovementThreshold && tick1To2 > minMovementThreshold) ||
                          (tick0To1 < -minMovementThreshold && tick1To2 < -minMovementThreshold);
 
@@ -384,8 +384,8 @@ class NoiseFilter {
 
       return true;
     } catch (_error) {
-      // Log error but pass through to avoid crashing
-      return true;
+      // Block on error to avoid generating alerts from invalid data
+      return false;
     }
   }
 

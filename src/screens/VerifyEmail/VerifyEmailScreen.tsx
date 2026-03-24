@@ -149,9 +149,8 @@ export default function VerifyEmailScreen() {
         'Code sent',
         `A new code has been sent to ${normalized}`,
       );
-      if (result?.debugCode) {
+      if (__DEV__ && result?.debugCode) {
         setCode(result.debugCode);
-        Alert.alert('Dev code (debug)', result.debugCode);
       }
     } catch (error) {
       // ADDED: User feedback message for resend failure
